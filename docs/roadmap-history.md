@@ -12,7 +12,7 @@ We are willing to replace the engine integration, learning algorithm, models, tr
 
 ## Release milestones
 
-The [readme](../readme.md#release-plan) summarizes this plan. It is a rough blueprint that will change as evidence comes in: patch releases improve the current heads-up 20 BB game, and minor releases move to deeper stacks and more players.
+The [readme](../readme.md#limits-and-release-plan) summarizes this plan. It is a rough blueprint that will change as evidence comes in: patch releases improve the current heads-up 20 BB game, and minor releases move to deeper stacks and more players.
 
 - **v0.4 — rebuilt research preview.** Provide a source-installable local heads-up 20 BB table, a hash-verified experimental B100M inference export, replayable sessions, and an honest index of training and evaluation evidence. This is a usable public entry point to the rebuilt system, not a model-strength promotion. The canonical release tag is `v0.4.0`.
 - **v0.4.x — the Pluribus recipe on heads-up 20 BB.** Average-policy play with turn/river search, a native trainer, a better card abstraction or training procedure, and search from the flop, in the order the evidence supports. Each patch release ships an inference export or search configuration that beats its predecessor in a paired arena comparison without severe scenario regressions. The series has no fixed exit criterion yet.
@@ -548,7 +548,7 @@ Moved verbatim from the roadmap on October 16, 2026, when Current position was c
 
 - **HU100 1B growth ([#207](https://github.com/dberweger2017/deepcfr-texas-no-limit-holdem-6-players/pull/207)):** unchanged-recipe M4 training reaches 1,000,002,065 nodes; loose gains +214.39 [122.28,306.51] BB/100, tight is inconclusive (97.5% primaries). Separate pot translation +62.45 [17.15,107.76] (95%); off pot still loses. All final hands replay/reproduce; local archive verified, upload acceptance handed to the owner by request. [Report](reports/native-hu100-growth-1b.md). No default, release or automatic follow-on.
 
-- **October 8 storage cleanup:** owner-requested merged evidence cleanup reclaimed **23.884 GB on M4 /1.059 GB on M1** during removal batches; canonical Drive archives and active HU100/turn-search/bucket inputs remain. [Receipt and restoration](artifacts/storage-vacuum-20261008.md). No unattended cleanup.
+- **October 8 storage cleanup:** owner-requested merged evidence cleanup reclaimed **23.884 GB on M4 /1.059 GB on M1** during removal batches; canonical Drive archives and active HU100/turn-search/bucket inputs remain. [Receipt and restoration](https://github.com/dberweger2017/CFR-NLHE-6max/blob/ef332362a3aafdaaca49808379d545cf0e3cee13/docs/artifacts/storage-vacuum-20261008.md). No unattended cleanup.
 
 - **Equity-bucket keys:** the native trainer, bench and Python key function can key postflop cards by #163's pinned K50 tables (`hu20-`/`hu100-native-reopening-ordered-history-equity-k50-v1`); history, menus and preflop stay v1's. Rust/Python keys agree on 3,000 real-table hands with 0 mismatches; the native bench equals `SubgameTrainer` exactly; v1 checkpoints are unchanged. Keys grow about 1.4× (3.04M against 2.17M at 100M HU20 nodes). Next: the trained bench at matched visits per key (abstraction step 3). Python checkpoint/average loaders, the web runtime, turn search and LBR don't take the schema yet. [Report](reports/native-equity-bucket-keys.md).
 

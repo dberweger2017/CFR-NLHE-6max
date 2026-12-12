@@ -5,7 +5,7 @@ use crate::{
     multi_holdem::menu,
     nplayer::{Config, Hand},
     policy_features as features,
-    policy_network::Fast,
+    policy_network::{Fast, Scratch},
 };
 use rand::{seq::SliceRandom, Rng, SeedableRng};
 use serde_json::{json, Value};
@@ -138,7 +138,7 @@ pub struct Sampler<'a> {
     pub net: &'a Fast,
     pub tables: &'a EquityTables,
     pub critic: Option<&'a Critic>,
-    scratch: [Vec<f32>; 2],
+    scratch: Scratch,
     pub nodes: u64,
     pub calls: u64,
 }
@@ -148,7 +148,7 @@ impl<'a> Sampler<'a> {
             net,
             tables,
             critic,
-            scratch: [Vec::new(), Vec::new()],
+            scratch: Scratch::default(),
             nodes: 0,
             calls: 0,
         }
