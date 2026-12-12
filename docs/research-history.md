@@ -14,4 +14,4 @@ The current [README](../readme.md) leads with what can be played. These reports 
 | HU20 trainer bench | [Frozen protocol](hu20-trainer-bench-protocol.md), [completed learning curve and classification](reports/hu20-trainer-bench.md) |
 | Protocols and current direction | [Roadmap](../ROADMAP.md), [full roadmap history](roadmap-history.md), [rules](rules.md), [observations](observations.md), [model card](hu20-native-reopening-model-card.md) |
 
-Older source releases and tags are preserved as historical artifacts unless I separately approve an exact cleanup. Their version numbers do not map onto the current [release plan](../readme.md#release-plan).
+Older source releases and tags are preserved as historical artifacts unless I separately approve an exact cleanup. Their version numbers do not map onto the current [release plan](../readme.md#limits-and-release-plan).

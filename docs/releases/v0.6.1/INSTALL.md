@@ -1,9 +1,9 @@
-# v0.6.1 installation (pending publication)
+# v0.6.1 installation
 
-Use the final reviewed tag and source/manifest hashes from the release page's
-publication receipt after publication. Owner approval to proceed was received
-October 23, 2026; the receipt records completed public availability checks.
-Local reviewers can use the feature commit with an explicitly prepared bundle.
+The [release page](https://github.com/dberweger2017/CFR-NLHE-6max/releases/tag/v0.6.1)
+records the verified source and manifest hashes. The example uses seed
+`2026102240001`. For another seed, change all seed references and use its
+corresponding manifest hash from the release page.
 
 Choose seed `2026102240001`, `2026102261001` or `2026102261002`. Each is a separate
 qualified 10B average; there is no blended or highest-score default. Use Python
@@ -12,18 +12,18 @@ qualified 10B average; there is no blended or highest-score default. Use Python
 copy. The 16 GB Macs can use a loopback SSH tunnel to a larger machine.
 
 ```sh
-git checkout v0.6.1 # only after approved publication
+git checkout v0.6.1
 python3.11 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements-play.txt
 cargo build --release --locked --manifest-path native/hu20-trainer/Cargo.toml --example nplayer_serve
 python -m scripts.download_v061 --seed 2026102240001 --out models/v0.6.1/bundle \
-  --expect-source REVIEWED_RELEASE_COMMIT --manifest-sha256 APPROVED_SEED_MANIFEST_SHA256
+  --expect-source 0338ed2ccd94796fef1d03cd7904ab561c55198d --manifest-sha256 008918e722d3f7815ef65ba6608d23122d8a5ee310aa51c9278800a55d476ab6
 python3.11 -I -S models/v0.6.1/bundle/verify_v061_bundle.py models/v0.6.1/bundle \
-  --seed 2026102240001 --expect-source REVIEWED_RELEASE_COMMIT --require-publication \
+  --seed 2026102240001 --expect-source 0338ed2ccd94796fef1d03cd7904ab561c55198d --require-publication \
   --assemble models/v0.6.1/cache/NP3-200BB-v061-seed-2026102240001.bin
 python -m scripts.play_v061 --bundle models/v0.6.1/bundle --seed 2026102240001 \
-  --expect-source REVIEWED_RELEASE_COMMIT
+  --expect-source 0338ed2ccd94796fef1d03cd7904ab561c55198d
 ```
 
 The downloader is run from the trusted checkout, not from a remote script. It
@@ -62,7 +62,9 @@ free sizing, other depths, rake, antes and adaptation are outside this release.
 Missing and represented zero-mass rows retain uniform legal-menu fallback.
 Wrong stack/player/schema/menu/cards/export/dtype pins fail before use.
 
-For review, build from a clean exact feature commit:
+## Local review only
+
+Build from a clean exact feature commit:
 
 ```sh
 python -m scripts.build_v061_bundle --seed SEED --model QUALIFIED_BINARY \
