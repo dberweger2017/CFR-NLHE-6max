@@ -7,3 +7,4 @@ for seed in 20261213049501 20261213049502 20261213049503; do
 done
 python "$d/analyze.py" "$1" "$4"
 python "$d/verify.py" "$1"
+python "$d/check_returns.py" "$1"

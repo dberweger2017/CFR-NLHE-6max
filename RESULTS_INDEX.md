@@ -1,3 +1,16 @@
+## PR504 — matched multi-update forks
+
+[Study](docs/reports/multi-update-forks/README.md) · [Protocol](docs/reports/multi-update-forks/protocol.md) · [Reproduction](docs/reports/multi-update-forks/reproduction.md).
+Based on main `a07db2fb`. Retain M4 `~/six-max-pr504/`, the complete study
+inputs from #494, #498, #500 and #502 below, K50 assets and frozen opponents.
+Primary manifest `~/six-max-pr504/complete.sha256` has SHA256
+`9473f9eb0c7d311e98afc464125f18c43d25bdb9185f1444c5af984c0fd14761`.
+Verify in place with `cd ~/six-max-pr504 && shasum -a 256 -c complete.sha256`.
+It covers 898 files including 414 model exports, slot IDs, weights, receipts
+and panels under `data/`, seat outcomes in `arena/` and four tables under
+`summary/`. Traversal streams are transient and reproducible. Source, private
+build, logs and clean repeat remain alongside these files. No Drive archive yet.
+
 ## PR502 — isolated replay and batch-order sensitivity
 
 [Report](docs/reports/replay-sensitivity/README.md) · [Protocol](docs/reports/replay-sensitivity/protocol.md) · [Reproduction](docs/reports/replay-sensitivity/reproduction.md).
