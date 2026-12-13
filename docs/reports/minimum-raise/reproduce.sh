@@ -3,7 +3,7 @@
 set -euo pipefail
 export OPENBLAS_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1
 d=docs/reports/minimum-raise
-python "$d/test_price.py"
+python "$d/check_price.py"
 mkdir "$5"
 bash "$d/inputs.sh" "$1" "$2" > "$5/inputs.log"
 bash "$d/build.sh" "$5/build"
