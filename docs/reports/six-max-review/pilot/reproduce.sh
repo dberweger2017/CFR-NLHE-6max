@@ -17,6 +17,7 @@ python "$d/train.py" "$bin/pilot" "$tables" "$out/train" full > "$out/train.log"
 python "$d/evaluate.py" "$bin/arena494" "$tables" "$nets" "$out"
 python "$d/report.py" "$out"
 python "$d/audit.py" "$out"
+python "$d/opening.py" "$out"
 for file in "$out"/report/*.csv; do
     cmp "$d/$(basename "$file")" "$file"
 done

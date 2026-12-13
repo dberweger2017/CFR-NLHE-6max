@@ -12,6 +12,17 @@ The manifest covers primary data, excluding the native build subtree.
 Logs, replays and working sources remain beside it. Aggregate reports include
 the input digests. No PR494 Drive archive or upload acceptance claimed.
 
+[H, multi-iteration pilot](docs/reports/six-max-review/pilot/results.md)
+uses the same network and K50 inputs. M4 `~/six-max-pr494/pilot/` holds
+`train/` (checkpoints, receipts and final reservoirs), `arena/` (seat records
+and final replays) and `report/` (six aggregate CSVs). The 552-file manifest
+`complete.sha256` has SHA256
+`53d365fbbec3da35d8e3cadca7b121198f8ba2e63f22392f409cf233d129e1dc`.
+Verify in place with `cd ~/six-max-pr494/pilot && shasum -a 256 -c complete.sha256`.
+Keep the source, logs, private build and smoke checks alongside these primary
+files. [Reproduction](docs/reports/six-max-review/pilot/reproduction.md)
+describes the run. No Drive archive yet.
+
 ## PR485 — learned CFR action-baseline qualification on M4
 
 [Protocol](docs/deep-cfr-variance-qualification.md),

@@ -39,8 +39,11 @@ historical results with new M4 diagnostics. No player or release changed.
 - **M4 diagnostics.** Per million nodes, fixed 100 BB sampling produced
   7.8 times as many deep six-seat advantage records. The one-update fits
   lost less than broad fits in complete hands but [trailed check-fold](docs/reports/six-max-review/m4.md#would-we-have-done-better-by-simply-checking-or-folding).
-  We propose a small multi-iteration comparison of fixed, narrow-band and
-  original sampling with passive and trained controls before scaling.
+  In the [24-update pilot](docs/reports/six-max-review/pilot/results.md),
+  the narrow band beat original in both fields and all seeds but trailed
+  check-fold by 92 and 69 BB/100. Both preflop and postflop substitutions
+  hurt the reference. Before scaling, compare the fitted average with a
+  direct mixture of saved policies and examine how opening targets change.
 
 ### Open questions
 
