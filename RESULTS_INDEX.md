@@ -1,3 +1,16 @@
+## PR508 — first decisions facing an opening raise
+
+[Study](docs/reports/facing-open/README.md) · [Protocol](docs/reports/facing-open/protocol.md) · [Reproduction](docs/reports/facing-open/reproduction.md).
+Based on main `87ff5e08`. Retain M4 `~/six-max-pr508/`, #504's indexed
+evidence, the #494 K50 tables and the frozen adv1375 and net1 opponents.
+The SHA256 of `~/six-max-pr508/final.sha256` is
+`03fc54e3a3e68e9d2ee7028203809eeced7e3aa4593b67bf6b48878b6ad1d8da`.
+Run `cd ~/six-max-pr508 && shasum -a 256 -c final.sha256` to verify three
+per-deal CSVs under `arena/` and four final tables under `pooled/summary/`.
+The original three tables under `summary/` match their final copies.
+The initial manifest, source, builds, logs and first-history repeat remain
+alongside. No new models or Drive archive.
+
 ## PR506 — delayed self-play updates
 
 [Study](docs/reports/delayed-self-play/README.md) · [Protocol](docs/reports/delayed-self-play/protocol.md) · [Reproduction](docs/reports/delayed-self-play/reproduction.md).

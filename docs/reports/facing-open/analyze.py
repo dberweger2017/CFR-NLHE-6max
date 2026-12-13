@@ -62,9 +62,14 @@ def estimate(blocks):
 def main(root):
     assert __debug__
     data = [np.stack(parts) for parts in zip(*(read(root/"arena"/f"{s}.csv") for s in SEEDS))]
-    groups, actions, positions = [], [], []
+    groups, actions, positions, pooled = [], [], [], []
     for field, name in enumerate(FIELDS):
         g, passive, sampled, p, loss = [x[:,:,field] for x in data]
+        # Exploratory after reviewing the prefix breakdown. Pool within a deal
+        # first so that correlated contributions keep their covariance.
+        for a,label in enumerate(ACTIONS):
+            pooled.append(dict(field=name, action=label, frequency=p[...,a].mean(),
+                               **estimate(loss[...,a].mean(-1))))
         for j, group in enumerate(GROUPS+("all",)):
             mask = (g == j) if group != "all" else np.ones_like(g, dtype=bool)
             n = int(mask.sum())
@@ -88,12 +93,13 @@ def main(root):
                                       frequency_at_seat=reached.mean(),
                                       bb_per_spot=value.sum()/reached.sum()/100 if reached.any() else "",
                                       **estimate(value/6)))
-        for table in (groups, actions, positions):
-            subtotal = sum(r["loss"] for r in table if r["field"]==name and r["group"]!="all")
+        for table in (groups, actions, positions, pooled):
+            subtotal = sum(r["loss"] for r in table if r["field"]==name and r.get("group")!="all")
             assert abs(subtotal-groups[-1]["loss"]) < 1e-8
     out = root/"summary"
     out.mkdir()
-    for filename, rows in (("groups",groups), ("actions",actions), ("positions",positions)):
+    for filename, rows in (("groups",groups), ("actions",actions), ("positions",positions),
+                           ("pooled",pooled)):
         save(out/f"{filename}.csv", rows)
 
 

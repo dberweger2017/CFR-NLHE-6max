@@ -52,8 +52,9 @@ historical results with new M4 diagnostics. No player or release changed.
   self-play increased final opening disagreement in all three band histories
   relative to fixed streams. [Delaying self-play updates](docs/reports/delayed-self-play/README.md)
   increased order sensitivity in all three histories and gave no clear
-  payoff gain. Keep immediate updates. Investigate the 32 BB/100 gap to
-  check-fold against adv1375, starting with decisions facing a raise.
+  payoff gain. Keep immediate updates. [Facing a lone opening raise](docs/reports/facing-open/README.md)
+  explained 5.32 of the 39.14 BB/100 deficit to check-fold on fresh
+  adv1375 deals. Test minimum raises on matched hands across situations.
 
 ### Open questions
 
