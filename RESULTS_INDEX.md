@@ -1,3 +1,17 @@
+## PR502 — isolated replay and batch-order sensitivity
+
+[Report](docs/reports/replay-sensitivity/README.md) · [Protocol](docs/reports/replay-sensitivity/protocol.md) · [Reproduction](docs/reports/replay-sensitivity/reproduction.md).
+Based on main `958906eb`. Retain M4 `~/six-max-pr502/` plus the complete #494
+pilot, #498 and #500 inputs below and #494 K50 assets. Primary manifest
+`~/six-max-pr502/main/complete.sha256` has SHA256
+`677e6959f9b4cf30b25b529342911905c58c03a39249a6ee7c72b51c4cce2d12`.
+Verify in place with `cd ~/six-max-pr502/main && shasum -a 256 -c complete.sha256`.
+It covers 490 files under `main/data/` and `main/summary/`, including model
+exports, panels, receipts, final slot IDs and weights, and aggregate tables.
+Raw traversal streams were transient and are reproducible from the pilot.
+Keep the first interrupted attempt under `~/six-max-pr502/data/`, clean repeat,
+source, build and logs alongside the primary results. No Drive archive yet.
+
 ## PR500 — opening advantage predictions against paired returns
 
 [Results](docs/reports/advantage-values/README.md) · [Protocol](docs/reports/advantage-values/protocol.md) · [Reproduction](docs/reports/advantage-values/reproduction.md).

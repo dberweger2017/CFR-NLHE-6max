@@ -46,8 +46,10 @@ historical results with new M4 diagnostics. No player or release changed.
   failed to recover the band’s gap to current play. Its opening swings
   persist on identical cards. In the [opening-value test](docs/reports/advantage-values/README.md)
   the band networks' assessment shifted 3.30 BB per opening opportunity
-  while paired self-play returns shifted −0.06 BB. Next, vary fitting
-  order on frozen replay, then vary replay with the fit held fixed.
+  while paired self-play returns shifted −0.06 BB. In [342 isolated fits](docs/reports/replay-sensitivity/README.md)
+  replay retention had the largest pooled effect in the band, but no
+  source dominated across seeds. Next, follow matched forks over several
+  updates with fixed streams before allowing self-play feedback.
 
 ### Open questions
 
