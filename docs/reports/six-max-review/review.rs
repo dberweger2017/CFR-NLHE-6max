@@ -156,6 +156,8 @@ fn policies(nets: &[Fast], arm: &str, i: u64) -> String {
     }
     lines.join("\n")
 }
+#[path = "review/transfer.rs"]
+mod transfer;
 fn main() {
     let args: Vec<_> = std::env::args().collect();
     if args[1] == "roots" {
@@ -193,8 +195,11 @@ fn main() {
         }
         return;
     }
-    assert_eq!(args[1], "trees");
     let tables = EquityTables::load(Path::new(&args[3]), false).unwrap();
+    if args[1] == "transfer" {
+        return transfer::export(&late, tables, Path::new(&args[4]));
+    }
+    assert_eq!(args[1], "trees");
     let offset = features::names()
         .iter()
         .position(|k| k == "global.effective")

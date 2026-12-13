@@ -11,6 +11,8 @@ mkdir "$out/native"
 tar --exclude=target -C native -cf - hu20-buckets hu20-trainer | tar -xf - -C "$out/native"
 crate=$out/native/hu20-trainer
 cp "$probe/review.rs" "$crate/examples/review.rs"
+mkdir "$crate/examples/review"
+cp "$probe/transfer.rs" "$crate/examples/review/transfer.rs"
 # Access the private traversal only in this throwaway build. The production API stays unchanged.
 cat >> "$crate/src/deep_cfr.rs" <<'RS'
 
