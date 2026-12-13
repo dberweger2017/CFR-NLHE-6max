@@ -152,9 +152,12 @@ def endpoint(ctx,folder,root,seed,arm,k,slots,banks):
             if r==order==draw==0:
                 assert pin==meta["adv"],(seed,arm,k,pin,meta["adv"])
                 assert losses==meta["loss"]
-            command.extend((path,pin))
             records.append(dict(r=r,order=order,draw=draw,model=pin,batches=digest(ids),
                                 loss=losses,held=evaluate(model,test),buffer=info))
+    # Group computation by buffer, but store the crossed grid before the fresh draws.
+    records.sort(key=lambda x: CASES.index((x["r"],x["order"],x["draw"])))
+    for (r,order,draw),record in zip(CASES,records):
+        command.extend((dest/f"{r}-{order}-{draw}.npnet",record["model"]))
     assert [(x["r"],x["order"],x["draw"]) for x in records]==CASES
     result=subprocess.run(command,stdout=subprocess.PIPE,check=True,timeout=300)
     panel=np.frombuffer(result.stdout,dtype="<f8").reshape(19,1326,12)
