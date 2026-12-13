@@ -114,6 +114,7 @@ pub struct Probe {
 
 pub struct Traversal<'a> {
     pub net: &'a Fast,
+    postflop: Option<&'a Fast>,
     pub tables: &'a EquityTables,
     pub iteration: u32,
     pub out: Vec<u8>,
@@ -123,7 +124,7 @@ pub struct Traversal<'a> {
 }
 impl<'a> Traversal<'a> {
     pub fn new(net: &'a Fast, tables: &'a EquityTables, iteration: u32) -> Self {
-        Self { net, tables, iteration, out: Vec::new(), counts: Counts::default(), bound: Bound::NONE, scratch: Default::default() }
+        Self { net, postflop: None, tables, iteration, out: Vec::new(), counts: Counts::default(), bound: Bound::NONE, scratch: Default::default() }
     }
     /// A traversal whose traverser stops exploring at `bound`.
     ///
@@ -134,6 +135,15 @@ impl<'a> Traversal<'a> {
     /// of nodes.
     pub fn bounded(net: &'a Fast, tables: &'a EquityTables, iteration: u32, bound: Bound) -> Self {
         Self { bound, ..Self::new(net, tables, iteration) }
+    }
+    /// Route every player's later streets to a separate advantage network.
+    pub fn with_postflop(mut self, net: &'a Fast) -> Self {
+        self.postflop = Some(net);
+        self
+    }
+    fn strategy(&mut self, street: usize, bytes: &[u8], legal: u8) -> [f64; ACTIONS] {
+        let net = if street == 0 { self.net } else { self.postflop.unwrap_or(self.net) };
+        net.strategy(bytes, legal, &mut self.scratch)
     }
     /// Runs traversal `index` of `iteration`; returns the traverser's value in big blinds.
     pub fn run(&mut self, seed: u64, index: u64, players: &[usize]) -> Result<f64, String> {
@@ -176,7 +186,7 @@ impl<'a> Traversal<'a> {
             }
             let choices = menu(&view);
             let bytes = features::quantize(&features::encode(&view, Some(self.tables))?);
-            let sigma = self.net.strategy(&bytes, legal, &mut self.scratch);
+            let sigma = self.strategy(view.street as usize, &bytes, legal);
             let draw: f64 = rng.gen();
             let (mut sum, mut pick) = (0., None);
             for (i, (label, _)) in choices.iter().enumerate() {
@@ -214,7 +224,7 @@ impl<'a> Traversal<'a> {
         let choices = menu(&view);
         let legal = features::legal_mask(&view);
         let bytes = features::quantize(&features::encode(&view, Some(self.tables))?);
-        let sigma = self.net.strategy(&bytes, legal, &mut self.scratch);
+        let sigma = self.strategy(view.street as usize, &bytes, legal);
         let players = hand.config().players();
         let street = view.street as usize;
         if actor != traverser {
@@ -296,6 +306,29 @@ mod tests {
             f.extend_from_slice(&b.to_le_bytes());
         }
         PolicyNetwork::parse(&f).unwrap()
+    }
+
+    #[test]
+    fn separate_networks_route_strategy_records_by_public_street() {
+        let Some(t) = tables() else { return };
+        let pre = constant([1., 1., 3., 1., 1., 1.]).fast();
+        let post = constant([3., 2., 1., 4., 1., 1.]).fast();
+        let mut split = Traversal::new(&pre, t, 3).with_postflop(&post);
+        for i in 0..24 {
+            split.run(42, i, &[6]).unwrap();
+        }
+        let mut streets = [false; 4];
+        for rec in split.out.chunks_exact(record_bytes()).filter(|r| r[0] == STRATEGY) {
+            streets[rec[2] as usize] = true;
+            let net = if rec[2] == 0 { &pre } else { &post };
+            let bytes = &rec[8 + 4 * ACTIONS..];
+            let expected = net.strategy(bytes, rec[3], &mut Default::default());
+            for (k, p) in expected.iter().enumerate() {
+                let v = f32::from_le_bytes(rec[8 + 4 * k..12 + 4 * k].try_into().unwrap());
+                assert!((v as f64 - p).abs() < 1e-6);
+            }
+        }
+        assert_eq!(streets, [true; 4]);
     }
 
     #[test]
