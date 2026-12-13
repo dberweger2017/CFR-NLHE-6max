@@ -50,8 +50,10 @@ historical results with new M4 diagnostics. No player or release changed.
   replay retention had the largest pooled effect in the band, but no
   source dominated across seeds. In the [four-update experiment](docs/reports/multi-update-forks/README.md)
   self-play increased final opening disagreement in all three band histories
-  relative to fixed streams. Whole-hand returns varied by opponent. Test
-  whether delaying generator updates improves stability without losing chips.
+  relative to fixed streams. [Delaying self-play updates](docs/reports/delayed-self-play/README.md)
+  increased order sensitivity in all three histories and gave no clear
+  payoff gain. Keep immediate updates. Investigate the 32 BB/100 gap to
+  check-fold against adv1375, starting with decisions facing a raise.
 
 ### Open questions
 
