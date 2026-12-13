@@ -42,8 +42,10 @@ historical results with new M4 diagnostics. No player or release changed.
   In the [24-update pilot](docs/reports/six-max-review/pilot/results.md),
   the narrow band beat original in both fields and all seeds but trailed
   check-fold by 92 and 69 BB/100. Both preflop and postflop substitutions
-  hurt the reference. Before scaling, compare the fitted average with a
-  direct mixture of saved policies and examine how opening targets change.
+  hurt the reference. [Replaying the saved policies](docs/reports/policy-mixtures/README.md)
+  failed to recover the band’s gap to current play. Its opening swings
+  persist on identical cards. Compare predicted action values with paired
+  returns under fixed and changing continuations before scaling.
 
 ### Open questions
 

@@ -273,6 +273,9 @@ fn main() {
     file.flush().unwrap();
     let mut file = BufWriter::new(std::fs::File::create_new(out.join("cards.csv")).unwrap());
     let mut scratch = Scratch::default();
+    // A zero-block pass audits the same openings without resimulating hands.
+    let mut scores = (n == 0)
+        .then(|| BufWriter::new(std::fs::File::create_new(out.join("scores.bin")).unwrap()));
     for c in 0u8..52 {
         for d in c + 1..52 {
             let mut deck: Vec<_> = (0..52).collect();
@@ -285,7 +288,15 @@ fn main() {
             let mask = features::legal_mask(&v);
             let x = features::quantize(&features::encode(&v, Some(&tables)).unwrap());
             write!(file, "{c},{d}").unwrap();
-            for net in &nets {
+            for (id, net) in nets.iter().enumerate() {
+                if id >= 2 && (id - 2) % 26 < 25 {
+                    if let Some(f) = scores.as_mut() {
+                        for value in net.as_ref().unwrap().logits(&x, &mut scratch) {
+                            assert!(value.is_finite());
+                            f.write_all(&value.to_le_bytes()).unwrap();
+                        }
+                    }
+                }
                 let p = match net {
                     None => [1., 0., 0., 0., 0., 0.],
                     Some(m) => checked(m, &x, mask, &mut scratch),
@@ -298,4 +309,7 @@ fn main() {
         }
     }
     file.flush().unwrap();
+    if let Some(mut f) = scores {
+        f.flush().unwrap();
+    }
 }

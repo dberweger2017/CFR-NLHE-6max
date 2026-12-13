@@ -1,3 +1,19 @@
+## PR498 — six-seat historical mixtures and opening actions
+
+[Study](docs/reports/policy-mixtures/README.md) · [Protocol](docs/reports/policy-mixtures/protocol.md) · [Reproduction](docs/reports/policy-mixtures/reproduction.md).
+Based on main `21d354b8`. Retain M4 `~/six-max-pr498/` and the complete
+PR494 pilot below, including all nine histories. Also depends on the same
+historical opponents under `~/deep-cfr-2m-timing-20261110/nets/` and
+`~/six-max-pr494/models/` K50 tables. No new training.
+
+Primary M4 manifest `~/six-max-pr498/complete.sha256` has SHA256
+`81bb22cbde0d935738fce549fe0c24a7731f362c7cf8cfb618683c5074ad42b6`.
+Verify in place with `cd ~/six-max-pr498 && shasum -a 256 -c complete.sha256`.
+It covers 22 files in `data/<seed>/`, `data/summary/` and `probe/<seed>/`
+including the empty games files for the opening-only audit. The build,
+working sources, logs, smoke tests and repeated run stay alongside these
+primary files. No Drive archive yet.
+
 ## PR494 — six-player retrospective and M4 sampler diagnostics
 
 [Review](docs/reports/six-max-review/README.md) · [Evidence](docs/reports/six-max-review/m4.md) · [Inputs and reproduction](docs/reports/six-max-review/reproduction.md).
