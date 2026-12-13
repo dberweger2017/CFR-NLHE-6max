@@ -1,0 +1,16 @@
+# What if the learner took another action on its minimum-raise hands?
+
+Follow up #508 on independent deals. Test whether a costly first action can be isolated without changing later decisions or training. Existing policies only. No deployment or release decisions.
+
+## Frozen comparison
+
+- Use the three #504 band histories (20261213049501, 20261213049502, 20261213049503). Primary group is the same six immediate learners per history as #508 (order 1–3 and retention 1–3). Separately report the corresponding untouched checkpoint, band current and fitted average at update 24, and strategy800-s4000. Include check-fold. No selection by results.
+- Six seats, 100 BB, five adv1375 and separately five net1 opponents. Use seed + 10000000 with pilot streams and 32,768 new blocks per history. Rotate through all six positions. Pair decks, buttons and seat randomness across policies and fields. Evaluate each legal first action with one complete continuation, reserving its normal action draw. Use only the actor's observation. All later decisions use unchanged policies.
+- At the first focal decision only, redistribute just the original probability of label 3 (minimum raise). Passive takes fold or free check. Call takes call or free check. Pot takes label 4 when present, otherwise keeps the original minimum. Report missing pot coverage and separate free checks. Keep walks. Apply the same diagnostics to the references. No subsequent interventions.
+- Primary effect is passive minus original, BB/100 dealt hands. Secondary effects are call and pot versus original and versus passive. Compare on the same minimum-raise probability mass. Also report levels and gaps to check-fold, contributions by position and #508 situation. Average six primary learners and positions within each block before calculating errors. Equal-weight the histories. Report individual effects, conditional SE in quadrature divided by three and seed SD. Fields share deals. Use fresh deals throughout, including for the sampled-path parity checks.
+
+## Decision and budget
+
+Prioritize these decisions for a continuation and target audit if passive gains at least 10 BB/100 in each field, gains in all three histories per field and clears zero after subtracting twice conditional SE. Call or pot is a lead for preserving entry only if it beats passive by more than twice conditional SE in both fields and is positive versus passive in all histories. Check generalization separately. Require positive passive gains across all histories and both fields of a control before calling its direction consistent. A gain against frozen fields cannot establish equilibrium quality or justify a policy patch.
+
+M4 CPU only, up to six workers, no rental. Fixed work budget of three full histories plus a clean first-history repeat. Allow up to 24 hours per attempt as a runaway safeguard, 12 GiB output and at least 40 GiB free. Check source manifests and hashes, legality, conservation, finite probabilities, first-action parity and accounting. Stop on failure including information leaks and resource exhaustion. Preserve partial attempts. Analyze after all three histories. Independently recompute the primary estimates and paired errors from raw records. No tuning or extensions.

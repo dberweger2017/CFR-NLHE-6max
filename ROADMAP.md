@@ -54,7 +54,10 @@ historical results with new M4 diagnostics. No player or release changed.
   increased order sensitivity in all three histories and gave no clear
   payoff gain. Keep immediate updates. [Facing a lone opening raise](docs/reports/facing-open/README.md)
   explained 5.32 of the 39.14 BB/100 deficit to check-fold on fresh
-  adv1375 deals. Test minimum raises on matched hands across situations.
+  adv1375 deals. [Replacing the first minimum raise](docs/reports/minimum-raise/README.md)
+  with fold or check gained 27.80 and 15.78 BB/100 in the two fields but
+  hurt strategy800. Keep the action and test whether a stronger continuation
+  recovers the loss on the learner’s own hands.
 
 ### Open questions
 

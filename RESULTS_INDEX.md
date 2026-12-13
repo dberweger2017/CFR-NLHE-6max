@@ -1,3 +1,15 @@
+## PR510 — minimum-raise counterfactuals
+
+[Study](docs/reports/minimum-raise/README.md) · [Protocol](docs/reports/minimum-raise/protocol.md) · [Reproduction](docs/reports/minimum-raise/reproduction.md).
+Based on main `9c8ef6b3`. Retain M4 `~/six-max-pr510/`, the #494 pilot and
+K50 tables, #504 evidence and frozen adv1375, net1 and strategy800-s4000.
+The SHA256 of `~/six-max-pr510/complete.sha256` is
+`be3b12368fa8058015b4760022380a1994f5f63ff60e8071b961c229e2332f6f`.
+Use `cd ~/six-max-pr510 && shasum -a 256 -c complete.sha256` to verify the
+three history CSVs in `arena/` and three tables under `summary/`. Source,
+private builds, logs and first-history repeat remain alongside. No new
+models or Drive archive.
+
 ## PR508 — first decisions facing an opening raise
 
 [Study](docs/reports/facing-open/README.md) · [Protocol](docs/reports/facing-open/protocol.md) · [Reproduction](docs/reports/facing-open/reproduction.md).
