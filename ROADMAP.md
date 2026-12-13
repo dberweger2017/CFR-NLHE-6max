@@ -14,7 +14,8 @@ Earlier plans and results are in [docs/roadmap-history.md](docs/roadmap-history.
 
 **Published through [v0.6.1](https://github.com/dberweger2017/CFR-NLHE-6max/releases/tag/v0.6.1)** on October 23, 2026.
 The [play guide](readme.md#install-and-play) lists the available tables.
-The last research merge was [Deep CFR run 3](https://github.com/dberweger2017/CFR-NLHE-6max/pull/487) on November 11.
+The [December review](docs/reports/six-max-review/README.md) connects the
+historical results with new M4 diagnostics. No player or release changed.
 
 ### What the experiments established
 
@@ -30,11 +31,19 @@ The last research merge was [Deep CFR run 3](https://github.com/dberweger2017/CF
   lost 27–29 BB/100 at six players and 100 BB. Even [training on matching hands](docs/reports/neural-six-imitation/results.md)
   failed to establish non-inferiority.
 - **Deep CFR.** [Run 1](docs/reports/neural-deep-cfr-scratch/results.md) showed
-  promise on unequal stacks with one seed, but suffered heavy losses against
-  random opponents at six seats. [Run 3](docs/reports/neural-deep-cfr-run3/results.md)
+  promise on unequal stacks with one seed. At six seats and 100 BB it won
+  398 BB/100 against random opponents, 229 less than the imitation model. [Run 3](docs/reports/neural-deep-cfr-run3/results.md)
   reduced prediction error with a larger network and lost 72 BB/100 to run 1
   in the final six-player 100 BB comparison. Keep the 0.5M-parameter advantage
   network as the research baseline. Release defaults are unchanged.
+- **M4 diagnostics.** Per million nodes, fixed 100 BB sampling produced
+  7.8 times as many deep six-seat advantage records. The one-update fits
+  lost less than broad fits in complete hands but [trailed check-fold](docs/reports/six-max-review/m4.md#would-we-have-done-better-by-simply-checking-or-folding).
+  In the [24-update pilot](docs/reports/six-max-review/pilot/results.md),
+  the narrow band beat original in both fields and all seeds but trailed
+  check-fold by 92 and 69 BB/100. Both preflop and postflop substitutions
+  hurt the reference. Before scaling, compare the fitted average with a
+  direct mixture of saved policies and examine how opening targets change.
 
 ### Open questions
 

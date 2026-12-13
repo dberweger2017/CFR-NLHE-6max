@@ -1,0 +1,13 @@
+# G. Do the one-step policies survive playing complete hands?
+
+Final exploratory check after F, specified before generating hands. This is a stress test of the four **one-update fits** per bank. They are neither average policies nor new Deep CFR runs. No change to releases or research defaults. M4 only, no paid resources, up to six workers and four hours. Preserve failures and stop for illegal observations, invalid actions, nonfinite results, accounting failures, input drift or exhaustion.
+
+Recreate F's fits from the same data and RNG seeds. Require exact agreement with F's test summaries before playing. Use native float32 inference on the existing quantized features and menu. Focal strategy is regret matching on the fitted outputs throughout the hand. Independent fresh deals at 100 BB six-handed against (1) five copies of the frozen run 1 late advantage profile and (2) five copies of the independently trained imitation network net1. The second lineup tests transfer beyond the label generator.
+
+For banks 11/13/15 use deal seeds 20261213049421/23/25 respectively, 4,096 independent blocks per bank. Each block fixes deck, button and seat-specific action streams. Play each focal in each of the six seats on the same deal, each time with five opponents of the indicated type. Share randomness across all arms. Check chip conservation on every hand and identical-agent symmetry on the first 32 blocks of each bank and field. Report realized BB/100, averaging seat returns within a block before computing paired differences and standard errors. No luck adjustment, tuning, retries for poor results or extra hands.
+
+Primary stress test is fixed versus original in each field. Require positive signs in all three banks and equal-bank mean above twice propagated conditional SE for each field to say the whole-hand signal is consistent. Otherwise report unresolved or adverse and do not infer a general win from E or F. Report all arm returns and the other contrasts as descriptive. Shared opponents, small training budgets and three fitted lineages cannot establish general strength. Do not select or export any of these fits for play.
+
+## Passive control
+
+Added after seeing G's absolute losses. Descriptive only. Replay the exact G blocks, require every original return to match, record preflop voluntary participation and raise frequencies, and add an always-check-when-possible, otherwise-fold focal seat. Same opponents and random streams. Report paired fixed minus passive and split it by whether the fixed seat voluntarily put chips in preflop. This is a strategy comparison conditional on the specified opponents. The selected subsets are not independent causal effects. No additional deals, fitting choices or changed tests. Same M4 limits as G.

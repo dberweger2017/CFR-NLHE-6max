@@ -1,3 +1,28 @@
+## PR494 — six-player retrospective and M4 sampler diagnostics
+
+[Review](docs/reports/six-max-review/README.md) · [Evidence](docs/reports/six-max-review/m4.md) · [Inputs and reproduction](docs/reports/six-max-review/reproduction.md).
+Based on main `3395c7b8`. PR494 uses historical net1, run 1 and #490 inputs
+in place and three pinned v0.5.3 K50 release assets. No new deployable model.
+Primary outputs are on M4 at `~/six-max-pr494/results/p1/`. The 36-file
+manifest `~/six-max-pr494/results/p1.sha256` has SHA256
+`abb4e4678ed4d509de2288a86ca1384f0a4de4a84e5c6efdc6760b91de4960ee`.
+Check in place with `cd ~/six-max-pr494/results/p1 && shasum -a 256 -c ../p1.sha256`.
+Retain the complete `~/six-max-pr494/` working root while the PR is open.
+The manifest covers primary data, excluding the native build subtree.
+Logs, replays and working sources remain beside it. Aggregate reports include
+the input digests. No PR494 Drive archive or upload acceptance claimed.
+
+[H, multi-iteration pilot](docs/reports/six-max-review/pilot/results.md)
+uses the same network and K50 inputs. M4 `~/six-max-pr494/pilot/` holds
+`train/` (checkpoints, receipts and final reservoirs), `arena/` (seat records
+and final replays) and `report/` (six aggregate CSVs). The 552-file manifest
+`complete.sha256` has SHA256
+`53d365fbbec3da35d8e3cadca7b121198f8ba2e63f22392f409cf233d129e1dc`.
+Verify in place with `cd ~/six-max-pr494/pilot && shasum -a 256 -c complete.sha256`.
+Keep the source, logs, private build and smoke checks alongside these primary
+files. [Reproduction](docs/reports/six-max-review/pilot/reproduction.md)
+describes the run. No Drive archive yet.
+
 ## PR485 — learned CFR action-baseline qualification on M4
 
 [Protocol](docs/deep-cfr-variance-qualification.md),
