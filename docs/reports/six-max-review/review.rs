@@ -197,7 +197,12 @@ fn main() {
     }
     let tables = EquityTables::load(Path::new(&args[3]), false).unwrap();
     if args[1] == "transfer" {
-        return transfer::export(&late, tables, Path::new(&args[4]));
+        return transfer::export(
+            &late,
+            tables,
+            Path::new(&args[4]),
+            args.get(5).map(|s| s.parse().unwrap()),
+        );
     }
     assert_eq!(args[1], "trees");
     let offset = features::names()

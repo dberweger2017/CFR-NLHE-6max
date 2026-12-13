@@ -4,6 +4,7 @@ import unittest
 import numpy as np
 
 from continuations import compare
+from reach import combine
 from score import policy
 from transfer import contrast
 
@@ -25,6 +26,16 @@ class Checks(unittest.TestCase):
         result = compare([row, row])
         self.assertEqual(result["gain_bb"], 1.75)
         self.assertEqual((result["tv1"], result["tv8"]), (1., 0.))
+
+    def test_bank_rule_requires_consistency(self):
+        def bank(delta):
+            return {"contrasts": {k: {"all_rows": [delta, 0.1]}
+                                  for k in ("wide6", "fixed", "band")}}
+        passed = combine([bank(.2)]*3)["fixed"]
+        self.assertAlmostEqual(passed["conditional_se"], .1/np.sqrt(3))
+        self.assertTrue(passed["advance"])
+        self.assertFalse(combine([bank(1.), bank(1.), bank(-.01)])["fixed"]["advance"])
+        self.assertFalse(combine([bank(.01)]*3)["fixed"]["advance"])
 
     def test_shared_deals(self):
         # Replicating sibling rows or fitting the same policy three times

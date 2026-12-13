@@ -14,7 +14,7 @@ ARMS = ("original", "wide6", "fixed", "band")
 SEEDS = (49401, 49402, 49403)
 
 
-def read(folder, split, arm):
+def read(folder, split, arm, test_starts=2048):
     path = folder / f"{split}-{arm}.bin"
     arr = np.memmap(path, dtype=[("start", "<u8"), ("row", dcfr.dtype(612))], mode="r")
     with (folder / "traversals.csv").open() as f:
@@ -25,7 +25,7 @@ def read(folder, split, arm):
     if split == "train":
         assert nodes >= 1_600_000 > nodes - int(audit[-1]["nodes"])
     else:
-        assert n == 2048
+        assert n == test_starts
     groups = np.repeat(np.arange(n), [int(r["rows"]) for r in audit])
     np.testing.assert_array_equal(groups, arr["start"])
     x = arr["row"]
@@ -77,11 +77,11 @@ def measure(model, test):
                        street_bb=[value[test["street"] == j].mean() for j in range(4)])
 
 
-def contrast(values, reference, groups):
+def contrast(values, reference, groups, starts=2048):
     diff = np.array(values)-np.array(reference)
     per_row = diff.mean(0)
     # Cluster the row-weighted ratio by deal, including deals without records.
-    sums = np.bincount(groups, weights=per_row-per_row.mean(), minlength=2048)
+    sums = np.bincount(groups, weights=per_row-per_row.mean(), minlength=starts)
     se = sums.std(ddof=1)*np.sqrt(len(sums))/len(per_row)
     changes = diff.mean(1)
     return dict(changes=changes.tolist(), mean=per_row.mean(), conditional_se=se,
