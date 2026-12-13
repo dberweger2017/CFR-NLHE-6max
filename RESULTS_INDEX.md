@@ -1,3 +1,17 @@
+## PR512 — Run 4 preflop-aware advantage training
+
+[Results](docs/reports/run4/README.md) · [Protocol](docs/reports/run4/protocol.md) · [Reproduction](docs/reports/run4/reproduction.md) · [Export hashes](docs/reports/run4/checkpoints.csv).
+Based on main `2cbe2caa`. Retain M4 `~/six-max-pr512/`, #494's K50
+tables and the three frozen networks listed in the reproduction guide.
+The SHA256 of `~/six-max-pr512/complete.sha256` is
+`8d6875151795536cd54f9edfb42cd7c05b8f78d390815c6f6c90b97ad98e443a`.
+Verify in place with `cd ~/six-max-pr512 && shasum -a 256 -c complete.sha256`.
+The 2,712 files cover ten training trees in `train/<seed>/<A|B>/` including
+1,340 network exports, final reservoirs and update receipts, 25 seat files
+in `arena/` and seven tables in `summary/`. Final fitted players are
+`avg-128.npnet` in each tree. Source, private build, logs and smoke tests
+remain alongside. No Drive archive yet. No released defaults changed.
+
 ## PR510 — minimum-raise counterfactuals
 
 [Study](docs/reports/minimum-raise/README.md) · [Protocol](docs/reports/minimum-raise/protocol.md) · [Reproduction](docs/reports/minimum-raise/reproduction.md).

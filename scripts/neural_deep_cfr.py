@@ -247,13 +247,36 @@ def loss(torch, kind, out, targets, mask, w):
     return (err * w).sum() / w.sum()
 
 
-def batches(rows, weights, n, size, steps, rng):
-    """Each step's training rows as host arrays, drawn in step order from `rng`."""
+def batch_indices(rows, n, size, steps, rng, *, preflop_rows=None):
+    """Draw with replacement from the filled prefix, optionally fixing the street mix."""
+    if preflop_rows is None:
+        for _ in range(steps):
+            yield np.sort(rng.integers(0, n, min(size, n)))
+        return
+    if not 0 < preflop_rows < size:
+        raise ValueError('preflop rows must be positive and smaller than the batch')
+    streets = rows['street'][:n]
+    if (streets > 3).any():
+        raise ValueError('invalid street')
+    pre = np.flatnonzero(streets == 0)
+    post = np.flatnonzero(streets != 0)
+    if not len(pre) or not len(post):
+        raise ValueError('preflop quota requires both preflop and postflop rows')
     for _ in range(steps):
-        idx = np.sort(rng.integers(0, n, min(size, n)))
-        b = np.asarray(rows[idx])
-        yield (b['features'].astype(np.float32) / 255., np.ascontiguousarray(b['targets']), legal_mask(b['legal']),
-               np.asarray(weights[idx], np.float32))
+        yield np.sort(np.concatenate((rng.choice(pre, preflop_rows),
+                                       rng.choice(post, size - preflop_rows))))
+
+
+def gather_batch(rows, weights, idx):
+    b = np.asarray(rows[idx])
+    return (b['features'].astype(np.float32) / 255., np.ascontiguousarray(b['targets']), legal_mask(b['legal']),
+            np.asarray(weights[idx], np.float32))
+
+
+def batches(rows, weights, n, size, steps, rng, *, preflop_rows=None):
+    """Preserve iteration weights. A quota deliberately changes the relative weight of street errors."""
+    for idx in batch_indices(rows, n, size, steps, rng, preflop_rows=preflop_rows):
+        yield gather_batch(rows, weights, idx)
 
 
 def prefetched(items, depth):
@@ -281,6 +304,9 @@ def prefetched(items, depth):
 
 def train(args):
     import torch
+    quota = getattr(args, 'preflop_rows', None)
+    if quota is not None and args.kind != 'advantage':
+        raise ValueError('preflop quota is only supported for advantage training')
     device = torch.device(args.device)
     torch.manual_seed(args.seed)
     rng = np.random.default_rng(args.seed)
@@ -306,7 +332,8 @@ def train(args):
     # Weights are normalized per batch, so their scale doesn't change the step size.
     history = []
     # The next steps' rows are gathered on a thread while the device trains on this one.
-    data = prefetched(batches(rows, weights, n, args.batch, args.steps, rng), getattr(args, 'prefetch', 2))
+    source = batches(rows, weights, n, args.batch, args.steps, rng, preflop_rows=quota)
+    data = prefetched(source, getattr(args, 'prefetch', 2))
     for step, (xb, tb, mb, wb) in enumerate(data):
         x = torch.from_numpy(xb).to(device)
         t = torch.from_numpy(tb).to(device)
@@ -326,7 +353,8 @@ def train(args):
     meta = save_model(torch, model, args.out, {'kind': args.kind, 'output': output, 'features': state['features'],
                                                'hidden': hidden, 'layout_sha256': layout, 'seed': args.seed, 'steps': args.steps,
                                                'batch': args.batch, 'lr': args.lr, 'buffer': {'path': str(args.buffer), **{k: state[k] for k in ('filled', 'seen', 'batches')}},
-                                               'init': args.init, 'loss_history': history})
+                                               'init': args.init, 'loss_history': history,
+                                               **({'preflop_rows': quota} if quota is not None else {})})
     out = {'out': args.out, 'weights_sha256': meta['weights_sha256'], 'final_loss': history[-1]['loss']}
     if getattr(args, 'export', None):
         # The same export as the `export` command, without a second torch start-up.
@@ -391,6 +419,7 @@ def main(argv=None):
     t.add_argument('--layout', default=None)
     t.add_argument('--steps', type=int, required=True)
     t.add_argument('--batch', type=int, default=BATCH)
+    t.add_argument('--preflop-rows', type=int, help='fix the preflop count per advantage batch, changing street weights')
     t.add_argument('--lr', type=float, default=LR)
     t.add_argument('--seed', type=int, required=True)
     t.add_argument('--device', default='cpu')

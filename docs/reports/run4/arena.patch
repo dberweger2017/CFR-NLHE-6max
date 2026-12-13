@@ -1,0 +1,41 @@
+--- arena494.rs
++++ run4.rs
+@@ -1,0 +2,4 @@
++#[allow(dead_code)]
++mod parity {
++    include!("run4/parity.rs");
++}
+@@ -24 +28,2 @@
+-) -> [i64; 7] {
++) -> [i64; 8] {
++    let mut first = -1;
+@@ -70,0 +76,3 @@
++            if first == -1 {
++                first = i64::from(label);
++            }
+@@ -93,0 +102 @@
++        first,
+@@ -127 +136,7 @@
+-                let [r, v, p, a, b, w, x] = run((button + pos) % 6, *pair);
++                let hero = (button + pos) % 6;
++                let row = run(hero, *pair);
++                if i < 4 {
++                    let old = parity::play(hand.clone(), hero, *pair, opponent, tables, streams.clone());
++                    assert_eq!(&row[..7], &old);
++                }
++                let [r, v, p, a, b, w, x, first] = row;
+@@ -129 +144 @@
+-                    "{i},{button},{f},{name},{pos},{r},{v},{p},{a},{b},{w},{x}\n"
++                    "{i},{button},{f},{name},{pos},{r},{v},{p},{a},{b},{w},{x},{first}\n"
+@@ -163 +178 @@
+-    for arm in ["original", "fixed", "band"] {
++    for arm in ["A", "B"] {
+@@ -184 +199 @@
+-        if *kind == "avg" && t == 24 {
++        if *kind == "avg" && t == 128 {
+@@ -192 +207 @@
+-        "block,button,field,policy,pos,chips,vpip,pfr,fold_pre,fold_post,free_win,paid"
++        "block,button,field,policy,pos,chips,vpip,pfr,fold_pre,fold_post,free_win,paid,first"
+@@ -198 +213 @@
+-            .map(|i| block(seed + 1000 * t, i, &fits, &fields, &tables))
++            .map(|i| block(seed + 100000000 + 1000 * t, i, &fits, &fields, &tables))

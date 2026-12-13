@@ -217,3 +217,46 @@ def test_scratch_evaluation_refuses_an_unknown_mode(monkeypatch):
     monkeypatch.setenv('DCFR_SCRATCH_EVAL', 'monitor-x')
     with pytest.raises(SystemExit):
         ev.mode()
+
+
+def test_street_quota_preserves_draws_and_weights():
+    r = rows(10, dcfr.ADVANTAGE)
+    r['street'] = [0, 0, 1, 2, 3, 1, 3, 1, 0, 0]
+    weights = np.arange(1, 11, dtype=np.float32)
+    rng = np.random.default_rng
+    uniform = dcfr.batch_indices(r, 8, 6, 4, rng(42))
+    reference = rng(42)
+    for idx in uniform:
+        np.testing.assert_array_equal(idx, np.sort(reference.integers(0, 8, 6)))
+    draws = dcfr.batch_indices(r, 8, 1024, 5, rng(42), preflop_rows=256)
+    batches = dcfr.batches(r, weights, 8, 1024, 5, rng(42), preflop_rows=256)
+    for idx, (x, y, legal, w) in zip(draws, batches, strict=True):
+        assert len(idx) == 1024 and idx.max() < 8 and (r['street'][idx] == 0).sum() == 256
+        np.testing.assert_array_equal(x, r['features'][idx].astype(np.float32)/255.)
+        np.testing.assert_array_equal(y, r['targets'][idx])
+        np.testing.assert_array_equal(legal, dcfr.legal_mask(r['legal'][idx]))
+        np.testing.assert_array_equal(w, weights[idx])
+
+
+@pytest.mark.parametrize('quota', [-1, 0, 1024, 1025, 256])
+def test_bad_quota_or_missing_street_is_rejected(quota):
+    r = rows(10, dcfr.ADVANTAGE)
+    r['street'] = 0
+    with pytest.raises(ValueError):
+        next(dcfr.batch_indices(r, 10, 1024, 1, np.random.default_rng(42), preflop_rows=quota))
+
+
+def test_preflop_quota_cli_is_opt_in_for_advantage_only(tmp_path):
+    pytest.importorskip('torch')
+    r = rows(128, dcfr.ADVANTAGE)
+    r['street'][8:] = 1
+    buf = dcfr.Reservoir(tmp_path / 'adv', F, capacity=len(r))
+    buf.add(r, np.ones(len(r), '<f4'), seed=1, source='synthetic')
+    args = ['train', '--buffer', str(tmp_path / 'adv'), '--seed', '7', '--steps', '4',
+            '--layout', 'ab' * 32, '--init', 'none', '--hidden', '8', '--batch', '32',
+            '--preflop-rows', '8', '--out', str(tmp_path / 'model'), '--kind']
+    with pytest.raises(ValueError, match='advantage'):
+        dcfr.main(args + ['strategy'])
+    dcfr.main(args + ['advantage'])
+    meta = json.loads((tmp_path / 'model' / 'model.json').read_text())
+    assert meta['preflop_rows'] == 8
