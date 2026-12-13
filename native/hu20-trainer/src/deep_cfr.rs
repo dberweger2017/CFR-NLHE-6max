@@ -87,14 +87,61 @@ struct Explored {
     in_street: u32,
 }
 
+/// How a traversal root's stacks are drawn.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Roots {
+    /// Each seat's stack from the wide depth grid (runs 1–3).
+    #[default]
+    Wide,
+    /// Six seats, each stack drawn independently from 80, 100 and 125 BB: the `band` sampler of
+    /// docs/reports/six-max-review (#494), reproduced draw for draw. The wide draw is still made, so
+    /// the deck, button and traverser equal the wide root's; the band stacks come from their own
+    /// stream. Run 4 (docs/reports/deep-cfr-run4/protocol.md).
+    Band,
+}
+impl Roots {
+    pub const BAND_STACKS: [u64; 3] = [8_000, 10_000, 12_500];
+    pub fn parse(s: &str) -> Result<Self, String> {
+        match s {
+            "wide" => Ok(Self::Wide),
+            "band" => Ok(Self::Band),
+            _ => Err("roots: wide or band".into()),
+        }
+    }
+    /// The samples header's stack description.
+    pub fn stacks(self) -> &'static str {
+        match self {
+            Self::Wide => "wide-depth-grid-v1",
+            Self::Band => "six-seat-band-80-100-125bb-v1",
+        }
+    }
+}
+
 /// A traversal root: the dealt hand, the traverser and the traversal's own random stream.
 pub fn root(seed: u64, iteration: u64, index: u64, players: &[usize]) -> Result<(Hand, usize, rand::rngs::StdRng), String> {
+    root_with(seed, iteration, index, players, Roots::Wide)
+}
+
+/// `root` with a choice of stack sampler. `Roots::Band` needs `players == [6]`.
+pub fn root_with(seed: u64, iteration: u64, index: u64, players: &[usize], roots: Roots) -> Result<(Hand, usize, rand::rngs::StdRng), String> {
     if players.is_empty() || players.iter().any(|n| !(2..=6).contains(n)) {
         return Err("player counts are 2..=6".into());
     }
+    if roots == Roots::Band && players != [6] {
+        return Err("band roots are six-seat: use players 6".into());
+    }
     let mut rng = rand::rngs::StdRng::seed_from_u64(stream_seed(seed, b"deep-cfr", iteration, index));
     let n = players[rng.gen_range(0..players.len())];
-    let config = live_draw(n, DepthGrid::Wide, &mut rng, |_| {});
+    let wide = live_draw(n, DepthGrid::Wide, &mut rng, |_| {});
+    let config = match roots {
+        Roots::Wide => wide,
+        Roots::Band => {
+            // #494's stream tag, kept so the records match its pilot byte for byte.
+            let mut other = rand::rngs::StdRng::seed_from_u64(stream_seed(seed, b"review-band", iteration, index));
+            let stacks: [u64; 6] = std::array::from_fn(|_| *Roots::BAND_STACKS.choose(&mut other).unwrap());
+            crate::nplayer::Config::new(&stacks, 50, 100)?
+        }
+    };
     let mut deck: Vec<u8> = (0..52).collect();
     deck.shuffle(&mut rng);
     let button = rng.gen_range(0..n);
@@ -119,11 +166,12 @@ pub struct Traversal<'a> {
     pub out: Vec<u8>,
     pub counts: Counts,
     pub bound: Bound,
+    pub roots: Roots,
     scratch: crate::policy_network::Scratch,
 }
 impl<'a> Traversal<'a> {
     pub fn new(net: &'a Fast, tables: &'a EquityTables, iteration: u32) -> Self {
-        Self { net, tables, iteration, out: Vec::new(), counts: Counts::default(), bound: Bound::NONE, scratch: Default::default() }
+        Self { net, tables, iteration, out: Vec::new(), counts: Counts::default(), bound: Bound::NONE, roots: Roots::Wide, scratch: Default::default() }
     }
     /// A traversal whose traverser stops exploring at `bound`.
     ///
@@ -137,7 +185,7 @@ impl<'a> Traversal<'a> {
     }
     /// Runs traversal `index` of `iteration`; returns the traverser's value in big blinds.
     pub fn run(&mut self, seed: u64, index: u64, players: &[usize]) -> Result<f64, String> {
-        let (mut hand, traverser, mut rng) = root(seed, self.iteration as u64, index, players)?;
+        let (mut hand, traverser, mut rng) = root_with(seed, self.iteration as u64, index, players, self.roots)?;
         self.counts.traversals += 1;
         let before = self.counts.nodes;
         let value = self.visit(&mut hand, traverser, Explored { total: 0, street: 0, in_street: 0 }, &mut rng);
@@ -306,6 +354,91 @@ mod tests {
         let counts: std::collections::BTreeSet<usize> = (0..200).map(|i| root(5, 3, i, &[3, 6]).unwrap().0.config().players()).collect();
         assert_eq!(counts.into_iter().collect::<Vec<_>>(), vec![3, 6]);
         assert!(root(5, 3, 7, &[7]).is_err() && root(5, 3, 7, &[]).is_err());
+    }
+
+    /// #494's private `band` root (docs/reports/six-max-review/review.rs `fn start` and
+    /// pilot/pilot.rs), copied verbatim so the production sampler is checked against it.
+    fn pilot_band(seed: u64, t: u32, i: u64) -> (Hand, usize, rand::rngs::StdRng) {
+        use crate::nplayer::Config;
+        let mut rng = rand::rngs::StdRng::seed_from_u64(stream_seed(seed, b"deep-cfr", t as u64, i));
+        let players = &[6][..];
+        let n = players[rng.gen_range(0..players.len())];
+        let _wide = live_draw(n, DepthGrid::Wide, &mut rng, |_| {});
+        let mut other = rand::rngs::StdRng::seed_from_u64(stream_seed(seed, b"review-band", t as u64, i));
+        let stacks: [u64; 6] = std::array::from_fn(|_| *[8000, 10000, 12500].choose(&mut other).unwrap());
+        let c = Config::new(&stacks, 50, 100).unwrap();
+        let mut deck: Vec<u8> = (0..52).collect();
+        deck.shuffle(&mut rng);
+        let b = rng.gen_range(0..c.players());
+        let hero = rng.gen_range(0..c.players());
+        (Hand::from_deck(c, b, &deck).unwrap(), hero, rng)
+    }
+
+    #[test]
+    fn band_roots_match_the_494_pilot_draw_for_draw() {
+        for seed in [20261213049501u64, 20261213049502, 20261214040001] {
+            for t in [1u32, 7, 1375] {
+                for i in 0..64 {
+                    let (h, hero, mut r) = root_with(seed, t as u64, i, &[6], Roots::Band).unwrap();
+                    let (ph, phero, mut pr) = pilot_band(seed, t, i);
+                    assert_eq!((&h, hero), (&ph, phero), "seed {seed} iteration {t} root {i}");
+                    // The traversal continues on the same stream.
+                    assert_eq!(r.gen::<u64>(), pr.gen::<u64>());
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn band_roots_are_six_seats_on_the_three_depths() {
+        let mut seen = std::collections::BTreeSet::new();
+        for i in 0..500 {
+            let (h, _, _) = root_with(9, 4, i, &[6], Roots::Band).unwrap();
+            assert_eq!(h.config().players(), 6);
+            for &s in h.config().stacks() {
+                assert!(Roots::BAND_STACKS.contains(&s), "stack {s}");
+                seen.insert(s);
+            }
+        }
+        assert_eq!(seen.into_iter().collect::<Vec<_>>(), Roots::BAND_STACKS.to_vec());
+        assert!(root_with(9, 4, 0, &[3, 4, 5, 6], Roots::Band).is_err());
+        assert!(root_with(9, 4, 0, &[5], Roots::Band).is_err());
+        // Same deck, button and traverser as the wide root: only the stacks differ.
+        let (w, tw, mut rw) = root(9, 4, 11, &[6]).unwrap();
+        let (b, tb, mut rb) = root_with(9, 4, 11, &[6], Roots::Band).unwrap();
+        assert_eq!((w.button(), tw), (b.button(), tb));
+        assert_eq!(rw.gen::<u64>(), rb.gen::<u64>());
+    }
+
+    #[test]
+    fn wide_roots_are_the_default() {
+        for i in 0..100 {
+            assert_eq!(root(5, 3, i, &[3, 4, 5, 6]).unwrap().0, root_with(5, 3, i, &[3, 4, 5, 6], Roots::Wide).unwrap().0);
+        }
+        assert_eq!(Roots::default(), Roots::Wide);
+        assert_eq!(Roots::parse("band").unwrap(), Roots::Band);
+        assert!(Roots::parse("fixed").is_err());
+    }
+
+    #[test]
+    fn band_traversals_match_the_494_pilot_records() {
+        let Some(t) = tables() else { return };
+        let net = constant([0.1, 0.2, 1.0, -1.0, 0.5, -0.3]);
+        let fast = net.fast();
+        let bound = Bound { per_street: 3, total: 8 };
+        for i in 0..32 {
+            let mut a = Traversal::bounded(&fast, t, 3, bound);
+            a.roots = Roots::Band;
+            let va = a.run(20261213049501, i, &[6]).unwrap();
+            // The pilot's path: its root, then the same visit from the traverser's seat.
+            let (mut hand, hero, mut rng) = pilot_band(20261213049501, 3, i);
+            let mut b = Traversal::bounded(&fast, t, 3, bound);
+            b.counts.traversals += 1;
+            let vb = b.visit(&mut hand, hero, Explored { total: 0, street: 0, in_street: 0 }, &mut rng).unwrap();
+            assert_eq!(va, vb);
+            assert_eq!(a.out, b.out, "root {i}");
+            assert_eq!(a.counts.nodes, b.counts.nodes);
+        }
     }
 
     #[test]

@@ -1,7 +1,7 @@
 //! Deep CFR traversals and the network bench (docs/neural-deep-cfr.md).
 //!
 //!     nplayer_deep_cfr traverse --advantage NET SHA256 --tables K50 --seed S --iteration T
-//!         --traversals K --players 3,4,5,6 [--explore-per-street K] [--explore-depth D] [--threads N] --out SAMPLES
+//!         --traversals K --players 3,4,5,6 [--roots wide|band] [--explore-per-street K] [--explore-depth D] [--threads N] --out SAMPLES
 //!     nplayer_deep_cfr bench --network NET SHA256 --tables K50 [--seconds S] [--threads N]
 //!     nplayer_deep_cfr noise --advantage NET SHA256 --tables K50 --seed S --iteration T --deals D --repeats K
 //!         --street S --players 3,4,5,6 [--explore-per-street K] [--explore-depth D] [--threads N] --out JSONL
@@ -75,7 +75,8 @@ fn traverse(m: &HashMap<String, Vec<String>>) -> Result<(), String> {
         return Err("iteration is 1..=u32::MAX and traversals positive".into());
     }
     let players: Vec<usize> = one(m, "players")?.split(',').map(|p| p.parse().map_err(|_| "players: comma list".to_string())).collect::<Result<_, _>>()?;
-    deep_cfr::root(seed, iteration, 0, &players)?;
+    let roots = if m.contains_key("roots") { deep_cfr::Roots::parse(one(m, "roots")?)? } else { deep_cfr::Roots::Wide };
+    deep_cfr::root_with(seed, iteration, 0, &players, roots)?;
     let limit = |k: &str| -> Result<Option<u32>, String> { if m.contains_key(k) { Ok(Some(number(m, k)? as u32)) } else { Ok(None) } };
     let (per_street, total) = (limit("explore-per-street")?, limit("explore-depth")?);
     let bound = deep_cfr::Bound { per_street: per_street.unwrap_or(u32::MAX), total: total.unwrap_or(u32::MAX) };
@@ -84,8 +85,11 @@ fn traverse(m: &HashMap<String, Vec<String>>) -> Result<(), String> {
     let header = json!({"format":deep_cfr::FORMAT,"features_schema":features::SCHEMA,"layout_sha256":features::layout_sha256(),
         "feature_count":features::len(),"record_bytes":deep_cfr::record_bytes(),"record_layout":deep_cfr::record_layout(),
         "advantage_network":{"sha256":net.sha256,"header":net.header},"card_tables":tables.sha256,
-        "seed":seed,"iteration":iteration,"traversals":traversals,"players":players,"stacks":"wide-depth-grid-v1"});
+        "seed":seed,"iteration":iteration,"traversals":traversals,"players":players,"stacks":roots.stacks()});
     let mut header = header;
+    if roots != deep_cfr::Roots::Wide {
+        header["roots"] = json!("band");
+    }
     if bound != deep_cfr::Bound::NONE {
         header["explore_per_street"] = json!(per_street);
         header["explore_depth"] = json!(total);
@@ -118,6 +122,7 @@ fn traverse(m: &HashMap<String, Vec<String>>) -> Result<(), String> {
             let last = (first + CHUNK).min(traversals);
             let results: Vec<(Vec<u8>, Counts, f64)> = (first..last).into_par_iter().map(|i| {
                 let mut t = Traversal::bounded(&fast, tables, iteration as u32, bound);
+                t.roots = roots;
                 let v = t.run(seed, i, &players)?;
                 Ok((t.out, t.counts, v))
             }).collect::<Result<_, String>>()?;
