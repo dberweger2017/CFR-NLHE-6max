@@ -4,6 +4,7 @@ import unittest
 import numpy as np
 
 from continuations import compare
+from hands import combine as hand_results
 from reach import combine
 from score import policy
 from transfer import contrast
@@ -36,6 +37,16 @@ class Checks(unittest.TestCase):
         self.assertTrue(passed["advance"])
         self.assertFalse(combine([bank(1.), bank(1.), bank(-.01)])["fixed"]["advance"])
         self.assertFalse(combine([bank(.01)]*3)["fixed"]["advance"])
+
+    def test_complete_hands_keep_the_sign_rule_per_field(self):
+        def bank(delta):
+            return {field: {arm: {"absolute": [1., 2.], "delta": [value, .1]}
+                            for arm in ("original", "fixed", "band", "wide6")}
+                    for field, value in (("late", .5), ("net1", delta))}
+        out = hand_results([bank(.5), bank(.5), bank(-.1)])
+        self.assertTrue(out["late"]["fixed"]["passes"])
+        self.assertFalse(out["net1"]["fixed"]["passes"])
+        self.assertAlmostEqual(out["net1"]["fixed"]["delta"][0], .3)
 
     def test_shared_deals(self):
         # Replicating sibling rows or fitting the same policy three times

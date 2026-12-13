@@ -66,6 +66,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("folder", type=Path)
     folder = parser.parse_args().folder
-    hashes = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in folder.glob("*.csv")}
+    names = ("roots.csv", "trees.csv", "policies.csv")
+    hashes = {name: hashlib.sha256((folder/name).read_bytes()).hexdigest() for name in names}
     print(json.dumps(dict(trees=trees(folder/"trees.csv"), actions=actions(folder/"policies.csv"),
                           hashes=hashes), allow_nan=False, indent=2))
