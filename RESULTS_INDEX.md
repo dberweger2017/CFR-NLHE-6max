@@ -1,3 +1,16 @@
+## PR506 — delayed self-play updates
+
+[Study](docs/reports/delayed-self-play/README.md) · [Protocol](docs/reports/delayed-self-play/protocol.md) · [Reproduction](docs/reports/delayed-self-play/reproduction.md).
+Based on main `0068fd3f`. Retain M4 `~/six-max-pr506/`, all five predecessor
+studies through #504, K50 tables and frozen opponents. Primary manifest
+`~/six-max-pr506/complete.sha256` has SHA256
+`819b47fea6e1c47adcf13f37a7ee60cadddb170f7b2b103cc78d471e3eb302e0`.
+Verify in place with `cd ~/six-max-pr506 && shasum -a 256 -c complete.sha256`.
+It covers 139 files including 63 model exports, replay slots, receipts and
+panels in `data/`, seat outcomes in `arena/` and four tables in `summary/`.
+Streams are regenerated from pinned inputs. Source, private builds, logs
+and first-seed repeat remain alongside. No Drive archive yet.
+
 ## PR504 — matched multi-update forks
 
 [Study](docs/reports/multi-update-forks/README.md) · [Protocol](docs/reports/multi-update-forks/protocol.md) · [Reproduction](docs/reports/multi-update-forks/reproduction.md).
