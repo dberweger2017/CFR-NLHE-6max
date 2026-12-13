@@ -20,3 +20,4 @@ python "$d/audit.py" "$out"
 for file in "$out"/report/*.csv; do
     cmp "$d/$(basename "$file")" "$file"
 done
+python "$d/verify.py" "$out"
