@@ -19,7 +19,8 @@ python "$d/transfer.py" "$out/transfer" > "$out/fits.json"
 bash "$d/reach.sh" "$out" "$nets" "$tables"
 python "$d/reach.py" "$out" > "$out/reach.json"
 bash "$d/hands.sh" "$out" "$nets" "$tables" > "$out/hands.json"
-for report in measures continuation-summary allocation fits reach hands; do
+RAYON_NUM_THREADS=6 python "$d/control.py" "$out" "$nets" "$tables" > "$out/control.json"
+for report in measures continuation-summary allocation fits reach hands control; do
     cmp "$out/$report.json" "$d/$report.json"
     echo "$report matches"
 done

@@ -4,6 +4,14 @@ December 13, 2026 · Retrospective at `3395c7b8` · Research only
 
 **Keep the live-order table as the fixed-stack reference, the hybrid as the variable-stack reference and the smaller Deep CFR network as the neural baseline.** The next question is how much of the gap comes from the games we train on. A generalist and a six-player specialist answer different questions.
 
+## December M4 update
+
+**Training more often at 100 BB made the small experimental fits lose less. Checking or folding still did better.** Against five imitation opponents a broad one-update fit lost 329 BB/100, the fixed fit lost 51 and check-fold lost 22. Voluntary preflop entry fell from 70% to 6%. These figures describe short diagnostic fits, not the historical Deep CFR players.
+
+- [Read the evidence](m4.md) from 30 million reconstructed starts through 24 controlled fits, 12,288 paired whole-hand blocks and the [passive control](m4.md#would-we-have-done-better-by-simply-checking-or-folding).
+- [Review the proposed next experiment](m4.md#what-changes-in-the-next-study). Keep the fixed and narrow-band samplers for a small multi-iteration test. Require improvement over passive play and separate entry decisions from postflop performance.
+- [Reproduce the diagnostics](reproduction.md). The [first commit](https://github.com/dberweger2017/CFR-NLHE-6max/commit/39dc8fd2) records the analysis before the new M4 data. The questions below reflect that starting point.
+
 ## From releases to research
 
 The [released games](../../../readme.md#install-and-play) reach three seats at 200 big blinds (BB). At heads-up 200 BB the blend [lost 19.67 BB/100 to Slumbot](../hu200-v055-blend-confirmation.md) over 30,000 hands. The two three-player releases passed their scripted, ancestor and cross-seed checks. At 100 BB, [four](../nplayer-four-player-candidate/results.md) and [five](../nplayer-five-player-candidate/results.md) seats improved by 53.85 and 74.05 BB/100 against copies of their own earlier checkpoints. Other safeguards remained unresolved. These comparisons establish neither an external multiplayer ranking nor a six-seat release.
