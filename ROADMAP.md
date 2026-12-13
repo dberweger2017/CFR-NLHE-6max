@@ -48,8 +48,10 @@ historical results with new M4 diagnostics. No player or release changed.
   the band networks' assessment shifted 3.30 BB per opening opportunity
   while paired self-play returns shifted −0.06 BB. In [342 isolated fits](docs/reports/replay-sensitivity/README.md)
   replay retention had the largest pooled effect in the band, but no
-  source dominated across seeds. Next, follow matched forks over several
-  updates with fixed streams before allowing self-play feedback.
+  source dominated across seeds. In the [four-update experiment](docs/reports/multi-update-forks/README.md)
+  self-play increased final opening disagreement in all three band histories
+  relative to fixed streams. Whole-hand returns varied by opponent. Test
+  whether delaying generator updates improves stability without losing chips.
 
 ### Open questions
 
