@@ -56,8 +56,11 @@ historical results with new M4 diagnostics. No player or release changed.
   explained 5.32 of the 39.14 BB/100 deficit to check-fold on fresh
   adv1375 deals. [Replacing the first minimum raise](docs/reports/minimum-raise/README.md)
   with fold or check gained 27.80 and 15.78 BB/100 in the two fields but
-  hurt strategy800. Keep the action and test whether a stronger continuation
-  recovers the loss on the learner’s own hands.
+  hurt strategy800. Keep the action available.
+- **[Run 4](docs/reports/run4/README.md).** A 25% preflop quota improved
+  mean returns by 27.44 and 14.00 BB/100 but missed the seed agreement
+  requirement. Both averages lost to check-fold. Keep uniform sampling
+  and test separate preflop and postflop advantage networks next.
 
 ### Open questions
 
