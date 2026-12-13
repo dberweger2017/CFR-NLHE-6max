@@ -8,6 +8,7 @@ bash "$d/build.sh" "$5/build"
 python "$d/run.py" "$5/build/hu20-trainer/target/release/examples/values" "$3" "$4" "$1" "$5/returns"
 python "$d/analyze.py" "$5" "$1" "$2"
 python "$d/verify.py" "$5" "$1" "$2"
+python "$d/replay.py" "$5/build/hu20-trainer/target/release/examples/rescore" "$5" "$1" "$2"
 for f in "$5"/summary/*.csv; do
     cmp "$d/$(basename "$f")" "$f"
 done

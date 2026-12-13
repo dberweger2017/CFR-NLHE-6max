@@ -1,3 +1,15 @@
+## PR500 — opening advantage predictions against paired returns
+
+[Results](docs/reports/advantage-values/README.md) · [Protocol](docs/reports/advantage-values/protocol.md) · [Reproduction](docs/reports/advantage-values/reproduction.md).
+Based on main `00746eba`. Keep M4 `~/six-max-pr500/`, both complete input
+sets for #494 and #498 below and the same frozen networks and K50 tables.
+No new training. The primary M4 manifest `~/six-max-pr500/complete.sha256`
+has SHA256 `ad327b156f2e64afd06aa56c02ba0238b79acb441b183f3542dbe7e5d3094e53`.
+Verify in place with `cd ~/six-max-pr500 && shasum -a 256 -c complete.sha256`.
+It covers five binary payout files under `returns/` (two smoke runs and three
+seeds) and five CSVs in `summary/`. Logs, source, private build and independent
+rerun stay alongside these files. No Drive archive yet.
+
 ## PR498 — six-seat historical mixtures and opening actions
 
 [Study](docs/reports/policy-mixtures/README.md) · [Protocol](docs/reports/policy-mixtures/protocol.md) · [Reproduction](docs/reports/policy-mixtures/reproduction.md).

@@ -44,8 +44,10 @@ historical results with new M4 diagnostics. No player or release changed.
   check-fold by 92 and 69 BB/100. Both preflop and postflop substitutions
   hurt the reference. [Replaying the saved policies](docs/reports/policy-mixtures/README.md)
   failed to recover the band’s gap to current play. Its opening swings
-  persist on identical cards. Compare predicted action values with paired
-  returns under fixed and changing continuations before scaling.
+  persist on identical cards. In the [opening-value test](docs/reports/advantage-values/README.md)
+  the band networks' assessment shifted 3.30 BB per opening opportunity
+  while paired self-play returns shifted −0.06 BB. Next, vary fitting
+  order on frozen replay, then vary replay with the fit held fixed.
 
 ### Open questions
 
