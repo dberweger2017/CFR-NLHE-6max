@@ -1,0 +1,18 @@
+--- run4.rs
++++ run5.rs
+@@ -189 +189,9 @@
+-            nets.push((arm, kind, net));
++            let post = if arm == "B" && kind == "adv" {
++                Some(PolicyNetwork::load(
++                    &dir.join(format!("post-{t}.npnet")),
++                    info["post"].as_str().unwrap(),
++                ).unwrap().fast())
++            } else {
++                None
++            };
++            nets.push((arm, kind, net, post));
+@@ -197,2 +205,2 @@
+-    for (arm, kind, net) in &nets {
+-        fits.push((format!("{arm}-{kind}"), (Some(net), Some(net))));
++    for (arm, kind, net, post) in &nets {
++        fits.push((format!("{arm}-{kind}"), (Some(net), Some(post.as_ref().unwrap_or(net)))));

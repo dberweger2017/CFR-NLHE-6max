@@ -10,15 +10,15 @@ def check(value, recorded):
     assert abs(value - float(recorded)) < 1e-8, (value,recorded)
 
 
-def verify(root):
+def verify(root, seeds=range(20261213512001, 20261213512006)):
     with (root/"summary/update-128.csv").open() as f:
         rows = {(r["field"],r["policy"],r["ref"]):r for r in csv.DictReader(f)
                 if r["policy"] in ("A-avg","B-avg") and r["ref"]!="zero"}
     assert len(rows)==10
-    for s in range(1,6):
+    for s,seed in enumerate(seeds,1):
         paths = {(field,p):[0]*16384 for field in ("adv1375","net1")
                  for p in ("A-avg","B-avg","passive","strategy800")}
-        with (root/"arena"/f"2026121351200{s}-128.csv").open() as f:
+        with (root/"arena"/f"{seed}-128.csv").open() as f:
             reader = csv.reader(f)
             next(reader)
             for i, row in enumerate(reader):

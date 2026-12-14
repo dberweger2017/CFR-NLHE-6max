@@ -86,14 +86,14 @@ def estimate(x):
                 **{f"se{i+1}":v for i,v in enumerate(errors)})
 
 
-def checkpoint(root, t):
+def checkpoint(root, t, seeds=SEEDS):
     n = 16384 if t == 128 else 2048
     names = ["passive", "strategy800"]
     for arm in ("A","B"):
         names.extend([arm+"-adv", arm+"-avg"])
         if t == 128:
             names.extend([arm+"-pre", arm+"-post"])
-    bank = np.stack([read(root/"arena"/f"{seed}-{t}.csv", names, n) for seed in SEEDS])
+    bank = np.stack([read(root/"arena"/f"{seed}-{t}.csv", names, n) for seed in seeds])
     rows = []
     for f, field in enumerate(FIELDS):
         levels = dict(zip(names, bank[:,:,f,:,0].transpose(2,0,1)))
