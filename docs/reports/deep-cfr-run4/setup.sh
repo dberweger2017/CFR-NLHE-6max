@@ -11,8 +11,11 @@ apt-get update -qq && apt-get install -y -qq build-essential pkg-config git curl
 command -v cargo > /dev/null || { curl -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal > /dev/null; }
 export PATH=$HOME/.cargo/bin:$PATH
 [ -d $WS/src ] || git clone -q --branch "$BRANCH" $REPO $WS/src
-[ -x $WS/venv/bin/python ] || python3 -m venv $WS/venv
-$WS/venv/bin/pip install -q -r $WS/src/requirements-gpu.txt pytest vastai
+# The repository's requirements need Python 3.10 or 3.11 (pokers); uv provides 3.11 on any image.
+command -v uv > /dev/null || { curl -LsSf https://astral.sh/uv/install.sh | sh > /dev/null; }
+export PATH=$HOME/.local/bin:$PATH
+[ -x $WS/venv/bin/python ] && $WS/venv/bin/python -c 'import sys; sys.exit(sys.version_info[:2] != (3, 11))' || { rm -rf $WS/venv; uv venv -q --python 3.11 $WS/venv; }
+uv pip install -q --python $WS/venv/bin/python -r $WS/src/requirements-gpu.txt pytest vastai
 # K50 tables from the public v0.5.3 release, checked against its SHA256SUMS.
 cd $WS/k50
 for f in flop-k50.bin turn-k50.bin river-k50.bin SHA256SUMS; do
