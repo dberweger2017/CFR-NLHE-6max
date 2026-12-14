@@ -1,3 +1,18 @@
+## PR514 — Run 5 separate advantage networks
+
+[Results](docs/reports/run5/README.md) · [Protocol](docs/reports/run5/protocol.md) · [Reproduction](docs/reports/run5/reproduction.md) · [Export hashes](docs/reports/run5/checkpoints.csv).
+Based on main `2e82c804`. Retain M4 `~/six-max-pr514/`, #494's K50
+tables and the three frozen networks listed in the reproduction guide.
+The SHA256 of `~/six-max-pr514/complete.sha256` is
+`0d741fb57c0fa4692e7a110ed359de6d70ad6197ab9f3a0940294bf8d4943faf`.
+Verify in place with `cd ~/six-max-pr514 && shasum -a 256 -c complete.sha256`.
+The 3,357 files cover ten training trees in `train/<seed>/<A|B>/` including
+1,985 network exports, final reservoirs and update receipts, 25 seat files
+in `arena/` and seven tables in `summary/`. Use `avg-128.npnet` for the
+final average. B's current policy requires both `adv-128.npnet` and
+`post-128.npnet`. Source, private builds, logs and smoke tests remain
+alongside. No Drive archive yet. No released defaults changed.
+
 ## PR512 — Run 4 preflop-aware advantage training
 
 [Results](docs/reports/run4/README.md) · [Protocol](docs/reports/run4/protocol.md) · [Reproduction](docs/reports/run4/reproduction.md) · [Export hashes](docs/reports/run4/checkpoints.csv).

@@ -59,8 +59,12 @@ historical results with new M4 diagnostics. No player or release changed.
   hurt strategy800. Keep the action available.
 - **[Run 4](docs/reports/run4/README.md).** A 25% preflop quota improved
   mean returns by 27.44 and 14.00 BB/100 but missed the seed agreement
-  requirement. Both averages lost to check-fold. Keep uniform sampling
-  and test separate preflop and postflop advantage networks next.
+  requirement. Both averages lost to check-fold.
+- **[Run 5](docs/reports/run5/README.md).** Separate advantage networks
+  gained 16.40 and 26.52 BB/100 over a fresh shared baseline, improving
+  four of five seeds per field. Both averages still lost to check-fold.
+  Keep the split learner for research and prioritize postflop play
+  before scaling. Trainer and release defaults stay unchanged.
 
 ### Open questions
 
