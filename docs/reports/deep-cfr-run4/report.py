@@ -61,7 +61,7 @@ def main(w):
         "decision": "pass" if passed else "fail",
         "primary_candidate_minus_check_fold_bonferroni": primary,
         "secondary": {
-            FIELDS[f]: {ref: contrast(final[f]["candidate"], final[f][ref], Z95) for ref in ("strategy800", "strategy1375")}
+            FIELDS[f]: {ref: contrast(final[f]["candidate"], final[f][ref], Z95) for ref in ("strategy800", "strategy1375") if ref in final[f]}
             for f in sorted(final)
         },
         "absolute": {FIELDS[f]: {p: round(statistics.fmean(v.values()), 3) for p, v in final[f].items()} for f in sorted(final)},

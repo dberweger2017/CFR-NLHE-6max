@@ -126,16 +126,21 @@ fn arena(a: &[String]) {
     let nets = Path::new(&a[1]);
     let fields = [load(&nets.join("adv1375.npnet"), ADV1375), load(&nets.join("net1.npnet"), NET1)];
     let s800 = load(&nets.join("strategy800-s4000.npnet"), STRATEGY800);
-    let s1375 = load(&nets.join("strategy1375-s20000.npnet"), STRATEGY1375);
+    // Run 1's final is on bb128's disk only; it joins whenever it is in NETS (each focal policy
+    // plays its own copy of every block, so the others' rows do not change).
+    let s1375_path = nets.join("strategy1375-s20000.npnet");
+    let s1375 = s1375_path.exists().then(|| load(&s1375_path, STRATEGY1375));
     let candidate = load(Path::new(&a[2]), &a[3]);
     let seed: u64 = a[4].parse().unwrap();
     let n: u64 = a[5].parse().unwrap();
-    let fits: Vec<(String, Pair)> = vec![
+    let mut fits: Vec<(String, Pair)> = vec![
         ("passive".into(), (None, None)),
         ("strategy800".into(), (Some(&s800), Some(&s800))),
-        ("strategy1375".into(), (Some(&s1375), Some(&s1375))),
-        ("candidate".into(), (Some(&candidate), Some(&candidate))),
     ];
+    if let Some(s) = s1375.as_ref() {
+        fits.push(("strategy1375".into(), (Some(s), Some(s))));
+    }
+    fits.push(("candidate".into(), (Some(&candidate), Some(&candidate))));
     let mut out = BufWriter::new(std::io::stdout().lock());
     writeln!(out, "block,button,field,policy,pos,chips,vpip,pfr,fold_pre,fold_post,free_win,paid").unwrap();
     for start in (0..n).step_by(64) {

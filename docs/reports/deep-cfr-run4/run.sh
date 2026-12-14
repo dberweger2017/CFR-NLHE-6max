@@ -62,7 +62,11 @@ fi
 P=$W/qualification
 if [ ! -e $P/receipt.json ]; then
   stage qualification
-  for n in "${!PINS[@]}"; do [ "$(sha $NETS/$n.npnet)" = "${PINS[$n]}" ] || { echo "pin $n differs" >&2; exit 2; }; done
+  for n in "${!PINS[@]}"; do
+    # strategy1375 (secondary contrast only) may arrive later; when present it must match its pin.
+    [ $n = strategy1375-s20000 ] && [ ! -e $NETS/$n.npnet ] && { echo "$n absent: secondary contrast skipped until it is copied" >&2; continue; }
+    [ "$(sha $NETS/$n.npnet)" = "${PINS[$n]}" ] || { echo "pin $n differs" >&2; exit 2; }
+  done
   (cd native/hu20-trainer && HU20_K50_TABLES=$K50 cargo test --release --locked --lib) > $P/native-tests.log 2>&1
   for t in band_roots_match_the_494_pilot_draw_for_draw band_traversals_match_the_494_pilot_records \
            exploration_bounds_limit_the_tree_and_only_drop_bounded_advantage_samples sampling_past_the_bound_keeps_the_root_value_unbiased; do
